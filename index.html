@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <script>
+    // ต้องล็อกอินก่อนจึงเข้าหน้าร้านได้
+    if (!sessionStorage.getItem("fitzone_user")) location.replace("login.html");
+  </script> <!-- กำหนดรหัสภาษาไทย -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- รองรับมือถือ -->
+  <meta name="description" content="ร้านอุปกรณ์ออกกำลังกายและสินค้าเพื่อสุขภาพ"> <!-- คำอธิบายเว็บ -->
+  <title>FITZONE | ร้านอุปกรณ์ออกกำลังกาย</title> <!-- ชื่อแท็บเว็บ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"> <!-- เตรียมเชื่อม Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet"> <!-- ฟอนต์ -->
+  <link rel="stylesheet" href="style.css"> <!-- เรียกใช้ CSS -->
+</head>
+<body>
+  <div class="announcement">FITZONE — เติมพลังให้ทุกเป้าหมายของคุณ</div> <!-- แถบประกาศ -->
+  <header class="site-header">
+    <a class="brand" href="index.html">FIT<span>ZONE.</span></a> <!-- โลโก้ร้าน -->
+    <nav class="main-nav">
+      <a href="#home">หน้าแรก</a><a href="#products">สินค้าทั้งหมด</a><a href="#categories">หมวดหมู่</a>
+    </nav>
+    <div class="header-actions">
+      <input id="searchInput" class="search-input" type="search" placeholder="ค้นหาสินค้า..."> <!-- ช่องค้นหา -->
+      <button class="cart-button" id="openCart">ตะกร้า <span id="cartCount">0</span></button> <!-- เปิดตะกร้า -->
+      <a class="admin-link" id="adminLink" href="admin.html">จัดการร้าน</a>
+      <button type="button" class="admin-link" style="border:0;background:none" onclick="sessionStorage.clear();location.replace('login.html')">ออกจากระบบ</button> <!-- ไปหน้าหลังบ้าน -->
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <p class="eyebrow">TRAIN SMART. LIVE STRONG.</p>
+        <h1>เริ่มต้นเส้นทาง<br><span>สุขภาพที่ดีกว่า</span></h1>
+        <p>เลือกอุปกรณ์ออกกำลังกายและสินค้าดูแลสุขภาพให้เหมาะกับเป้าหมายของคุณ</p>
+        <a class="primary-button" href="#products">เลือกซื้อสินค้า <span>→</span></a>
+      </div>
+      <div class="hero-orbit"><div class="orbit-label">MOVE<br>BETTER</div></div>
+    </section>
+
+    <section class="benefits">
+      <div>🚚 <span><b>จัดส่งทั่วประเทศ</b><small>ตรวจสอบที่อยู่ก่อนสั่งซื้อ</small></span></div>
+      <div>💪 <span><b>เลือกสินค้าได้หลากหลาย</b><small>อุปกรณ์สำหรับทุกระดับ</small></span></div>
+      <div>🔒 <span><b>สั่งซื้อสะดวก</b><small>ตรวจสอบรายการก่อนยืนยัน</small></span></div>
+    </section>
+
+    <section class="section" id="categories">
+      <div class="section-heading"><div><p class="eyebrow">SHOP BY CATEGORY</p><h2>เลือกตามหมวดหมู่</h2></div></div>
+      <div class="category-list" id="categoryList"></div> <!-- JavaScript สร้างหมวดหมู่ -->
+    </section>
+
+    <section class="section products-section" id="products">
+      <div class="section-heading">
+        <div><p class="eyebrow">OUR COLLECTION</p><h2>สินค้าของเรา</h2></div>
+        <select id="sortSelect" class="sort-select"><option value="default">เรียงตามแนะนำ</option><option value="low">ราคาน้อยไปมาก</option><option value="high">ราคามากไปน้อย</option></select>
+      </div>
+      <div id="productGrid" class="product-grid"></div> <!-- พื้นที่แสดงสินค้า -->
+      <p id="emptyMessage" class="empty-message" hidden>ไม่พบสินค้าที่ค้นหา</p>
+    </section>
+  </main>
+
+  <footer class="footer"><a class="brand" href="#">FIT<span>ZONE.</span></a><p>© 2026 FITZONE Store. Demo online shop.</p><p>ข้อมูลสินค้าเป็นตัวอย่าง โปรดตรวจสอบรายละเอียดก่อนซื้อจริง</p></footer>
+
+  <!-- หน้าต่างตะกร้าสินค้า -->
+  <div class="overlay" id="cartOverlay">
+    <aside class="cart-drawer">
+      <div class="drawer-heading"><h2>ตะกร้าสินค้า</h2><button class="icon-button" id="closeCart" aria-label="ปิด">✕</button></div>
+      <div id="cartItems" class="cart-items"></div>
+      <div class="cart-bottom"><div class="total-line"><span>ยอดรวม</span><b id="cartTotal">฿0</b></div><button id="checkoutButton" class="primary-button full-button">ดำเนินการสั่งซื้อ</button></div>
+    </aside>
+  </div>
+
+  <!-- หน้าต่างกรอกที่อยู่จัดส่ง -->
+  <div class="modal-overlay" id="checkoutModal">
+    <form class="checkout-modal" id="checkoutForm">
+      <div class="drawer-heading"><h2>ข้อมูลจัดส่ง</h2><button type="button" class="icon-button" id="closeCheckout">✕</button></div>
+      <label>ชื่อผู้รับ<input name="name" required maxlength="80" placeholder="ชื่อ-นามสกุล"></label>
+      <label>เบอร์โทรศัพท์<input name="phone" required inputmode="tel" pattern="[0-9]{9,10}" placeholder="08XXXXXXXX"></label>
+      <label>ที่อยู่จัดส่ง<textarea name="address" required rows="3" placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์"></textarea></label>
+      <label>หมายเหตุ (ถ้ามี)<input name="note" maxlength="150" placeholder="รายละเอียดเพิ่มเติม"></label>
+      <div class="total-line"><span>ยอดชำระ</span><b id="checkoutTotal">฿0</b></div>
+      <button class="primary-button full-button" type="submit">ยืนยันคำสั่งซื้อ</button>
+      <p class="form-note">ตัวอย่างนี้บันทึกคำสั่งซื้อไว้ในเบราว์เซอร์เท่านั้น ยังไม่มีระบบชำระเงินจริง</p>
+    </form>
+  </div>
+
+  <script>
+    // แสดงปุ่มจัดการร้านเฉพาะผู้ดูแล
+    document.getElementById("adminLink").hidden = sessionStorage.getItem("fitzone_admin") !== "yes";
+  </script>
+  <script src="app.js"></script> <!-- เรียกใช้ JavaScript หน้าร้าน -->
+</body>
+</html>

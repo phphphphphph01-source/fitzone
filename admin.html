@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <script>
+    // ยังไม่ได้ล็อกอิน ให้กลับไปหน้า login
+    if (sessionStorage.getItem("fitzone_admin") !== "yes") location.replace("login.html");
+  </script> <!-- รองรับภาษาไทย -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- รองรับมือถือ -->
+  <title>FITZONE | ระบบจัดการร้านค้า</title> <!-- ชื่อหน้า -->
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet"> <!-- ฟอนต์ -->
+  <link rel="stylesheet" href="style.css"> <!-- CSS กลาง -->
+</head>
+<body class="admin-body">
+  <header class="site-header admin-header"><a class="brand" href="index.html">FIT<span>ZONE.</span></a><div class="header-actions"><span class="admin-tag">ระบบจัดการร้านค้า</span><a class="admin-link" href="index.html">กลับหน้าร้าน ↗</a><button type="button" class="secondary-button" onclick="sessionStorage.clear();location.replace('login.html')">ออกจากระบบ</button></div></header>
+  <main class="admin-main">
+    <div class="admin-title"><div><p class="eyebrow">STORE CONTROL PANEL</p><h1>จัดการร้านค้า</h1><p>เพิ่ม แก้ไขสินค้า หมวดหมู่ และตรวจสอบคำสั่งซื้อ</p></div></div>
+    <div class="stats-grid">
+      <div class="stat-card"><small>สินค้าทั้งหมด</small><b id="statProducts">0</b></div>
+      <div class="stat-card"><small>หมวดหมู่</small><b id="statCategories">0</b></div>
+      <div class="stat-card"><small>คำสั่งซื้อ</small><b id="statOrders">0</b></div>
+    </div>
+    <section class="admin-panel">
+      <div class="panel-heading"><div><p class="eyebrow">INVENTORY</p><h2 id="productFormTitle">เพิ่มสินค้าใหม่</h2></div></div>
+      <form id="productForm" class="admin-form">
+        <input type="hidden" name="id"> <!-- เก็บรหัสสินค้าเวลาแก้ไข -->
+        <label>ชื่อสินค้า<input name="name" required maxlength="100" placeholder="เช่น ดัมเบลปรับน้ำหนัก"></label>
+        <label>หมวดหมู่<select name="category" id="productCategory" required></select></label>
+        <div class="form-two"><label>ราคา (บาท)<input name="price" type="number" min="0" step="1" required></label><label>ราคาก่อนลด (บาท)<input name="oldPrice" type="number" min="0" step="1"></label></div>
+        <div class="form-two"><label>จำนวนสินค้า<input name="stock" type="number" min="0" step="1" required></label><label>รูปภาพ (ชื่อไฟล์หรือลิงก์)<input name="image" placeholder="เช่น dumbbell.jpg หรือ https://..."></label></div>
+        <label>รายละเอียดสินค้า<textarea name="description" rows="3" maxlength="600" placeholder="อธิบายคุณสมบัติสินค้า"></textarea></label>
+        <div class="form-actions"><button class="primary-button" type="submit" id="saveProductButton">บันทึกสินค้า</button><button class="secondary-button" type="button" id="resetProductForm">ล้างข้อมูล</button></div>
+      </form>
+    </section>
+    <section class="admin-panel">
+      <div class="panel-heading"><div><p class="eyebrow">CATEGORIES</p><h2>จัดการหมวดหมู่</h2></div></div>
+      <form id="categoryForm" class="inline-form"><input name="categoryName" required maxlength="40" placeholder="ชื่อหมวดหมู่ใหม่"><button class="primary-button" type="submit">เพิ่มหมวดหมู่</button></form>
+      <div id="adminCategoryList" class="admin-category-list"></div>
+    </section>
+    <section class="admin-panel">
+      <div class="panel-heading"><div><p class="eyebrow">PRODUCT LIST</p><h2>รายการสินค้า</h2></div></div>
+      <div class="table-wrap"><table><thead><tr><th>สินค้า</th><th>หมวดหมู่</th><th>ราคา</th><th>สต็อก</th><th>จัดการ</th></tr></thead><tbody id="adminProductRows"></tbody></table></div>
+    </section>
+    <section class="admin-panel">
+      <div class="panel-heading"><div><p class="eyebrow">ORDERS</p><h2>คำสั่งซื้อ</h2></div></div>
+      <div class="table-wrap"><table><thead><tr><th>เลขที่</th><th>ผู้รับ</th><th>ยอดรวม</th><th>สถานะ</th><th>รายละเอียด</th></tr></thead><tbody id="adminOrderRows"></tbody></table></div>
+    </section>
+    <p class="admin-warning">ข้อควรทราบ: หน้านี้เป็นระบบหลังบ้านตัวอย่าง ไม่มีระบบล็อกอินที่ปลอดภัย ข้อมูลเก็บใน LocalStorage ของเครื่องนี้เท่านั้น ห้ามนำขึ้นใช้งานจริงโดยไม่พัฒนาระบบเซิร์ฟเวอร์และฐานข้อมูลก่อน</p>
+  </main>
+  <script src="admin.js"></script> <!-- เรียกใช้ JavaScript หลังบ้าน -->
+</body>
+</html>

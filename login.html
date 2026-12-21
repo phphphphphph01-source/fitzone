@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FITZONE | เข้าสู่ระบบ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body style="min-height:100vh;display:grid;place-items:center;padding:18px">
+  <form class="checkout-modal" id="loginForm" style="border:1px solid var(--line)">
+    <a class="brand" href="index.html">FIT<span>ZONE.</span></a>
+    <h2 id="title">เข้าสู่ระบบ</h2>
+    <label>ชื่อผู้ใช้<input name="username" required autocomplete="username"></label>
+    <label>รหัสผ่าน<input name="password" type="password" required autocomplete="current-password"></label>
+    <label id="confirmBox" hidden>ยืนยันรหัสผ่าน<input name="confirm" type="password" autocomplete="new-password"></label>
+    <p id="loginError" role="alert" style="color:#bd5145;font-size:13px"></p>
+    <button class="primary-button full-button" type="submit" id="submitButton">เข้าสู่ระบบ</button>
+    <button class="secondary-button full-button" type="button" id="switchButton" style="margin-top:10px">ยังไม่มีบัญชี? สมัครสมาชิก</button>
+  </form>
+  <script>
+    // บัญชีผู้ดูแล (เปลี่ยนชื่อและรหัสผ่านได้ที่นี่)
+    const ADMIN_USER = "admin";
+    const ADMIN_PASS = "fitzone123";
+
+    const loginForm = document.getElementById("loginForm");
+    const $ = id => document.getElementById(id);
+    let registerMode = false;
+
+    // สลับระหว่างหน้าเข้าสู่ระบบ กับ หน้าสมัครสมาชิก
+    function setMode(register) {
+      registerMode = register;
+      loginForm.reset();
+      $("title").textContent = register ? "สมัครสมาชิก" : "เข้าสู่ระบบ";
+      $("submitButton").textContent = register ? "สมัครสมาชิก" : "เข้าสู่ระบบ";
+      $("switchButton").textContent = register ? "มีบัญชีแล้ว? เข้าสู่ระบบ" : "ยังไม่มีบัญชี? สมัครสมาชิก";
+      $("confirmBox").hidden = !register;
+      $("loginError").textContent = "";
+    }
+    $("switchButton").addEventListener("click", () => setMode(!registerMode));
+
+    // แปลงรหัสผ่านเป็นค่า hash ก่อนเก็บ
+    async function hash(text) {
+      const data = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(data), b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function enter(username, isAdmin) {
+      sessionStorage.setItem("fitzone_user", username);
+      if (isAdmin) sessionStorage.setItem("fitzone_admin", "yes");
+      else sessionStorage.removeItem("fitzone_admin");
+      location.replace("index.html");
+    }
+
+    loginForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const form = new FormData(loginForm);
+      const username = form.get("username").trim();
+      const password = form.get("password");
+      const error = message => $("loginError").textContent = message;
+      const users = JSON.parse(localStorage.getItem("fitzone_users") || "[]");
+      const found = users.find(u => u.username === username);
+
+      if (registerMode) {
+        if (username.length < 3) return error("ชื่อผู้ใช้ต้องมีอย่างน้อย 3 ตัวอักษร");
+        if (password.length < 6) return error("รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร");
+        if (password !== form.get("confirm")) return error("รหัสผ่านไม่ตรงกัน");
+        if (found || username === ADMIN_USER) return error("ชื่อผู้ใช้นี้ถูกใช้แล้ว");
+        users.push({ username, password: await hash(password) });
+        localStorage.setItem("fitzone_users", JSON.stringify(users));
+        setMode(false);
+        return alert("สมัครสมาชิกเรียบร้อย กรุณาเข้าสู่ระบบ");
+      }
+
+      if (username === ADMIN_USER && password === ADMIN_PASS) return enter(username, true);
+      if (found && found.password === await hash(password)) return enter(username, false);
+      error("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
+    });
+  </script>
+</body>
+</html>
